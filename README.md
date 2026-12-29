@@ -1,2 +1,2 @@
 # ondemandanyops-website
-Website for OnDemand any ops
+Website for OnDemand any ops and supported platform
