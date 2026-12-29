@@ -1,1 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OnDemandAnyOps | Enterprise Database Reliability Engineering &amp; Cloud Data Platforms</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef6ff',
+              100: '#d9eaff',
+              200: '#bcdbff',
+              300: '#8ec5ff',
+              400: '#59a4ff',
+              500: '#337eff',
+              600: '#1b5df5',
+              700: '#1447e1',
+              800: '#173ab6',
+              900: '#19358f',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      overflow-x: hidden;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-slide {
+      animation: fadeSlideIn 0.25s ease-out forwards;
+    }
+    @keyframes targetPulse {
+      0% { box-shadow: 0 0 0 0 rgba(51, 126, 255, 0.55); }
+      70% { box-shadow: 0 0 0 12px rgba(51, 126, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(51, 126, 255, 0); }
+    }
+    .target-highlight {
+      animation: targetPulse 1.35s ease-out 1;
+      border-color: #337eff !important;
+    }
+    .category-anchor {
+      scroll-margin-top: 8.75rem;
+    }
+    @media (min-width: 1024px) {
+      .category-anchor {
+        scroll-margin-top: 5.5rem;
+      }
+    }
+  </style>
+</head>
+<body id="top" class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased selection:bg-brand-500 selection:text-white transition-colors duration-200">
 
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Sticky Header -->
+  <header class="sticky top-0 z-40 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand Logo (Acts as Clean Home Link) -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="mobile-menu-btn" aria-label="Open Navigation Drawer" class="lg:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <a href="#top" onclick="resetToHome(event)" class="flex items-center gap-2.5 min-w-0" title="Return to Home (Default View)">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 via-brand-600 to-indigo-600 flex items-center justify-center text-white font-mono font-bold text-xs shadow-md shadow-brand-500/25 shrink-0">
+            AO
+          </div>
+          <div class="truncate">
+            <div class="font-extrabold text-sm sm:text-base tracking-tight truncate">
+              OnDemand<span class="text-brand-600 dark:text-brand-400">AnyOps</span>
+            </div>
+            <div class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Enterprise DBRE &amp; Autonomous Data Ops</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Global Quick Search (Desktop & Tablet) -->
+      <div class="hidden md:flex flex-1 max-w-md mx-4">
+        <div class="relative w-full">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input
+            id="global-search-input"
+            type="text"
+            placeholder="Search RDS, Aurora, DynamoDB, DMS, Astra, Snowflake..."
+            class="w-full pl-10 pr-9 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+          />
+          <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1 cursor-pointer" aria-label="Clear search">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="copyCapabilityBrief()" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-brand-500 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 text-brand-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+          </svg>
+          <span>Copy Executive Brief</span>
+        </button>
+
+        <button onclick="openAssessmentModal()" class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-semibold rounded-xl bg-brand-600 hover:bg-brand-500 text-white shadow-sm shadow-brand-600/20 transition cursor-pointer">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <span class="hidden sm:inline">Request Architecture Assessment</span>
+          <span class="sm:hidden">Assess</span>
+        </button>
+
+        <button id="theme-toggle" aria-label="Toggle Dark or Light Mode" class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-800 transition cursor-pointer">
+          <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Search Bar -->
+    <div class="md:hidden px-4 pb-2.5">
+      <div class="relative w-full">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+        <input
+          id="mobile-search-input"
+          type="text"
+          placeholder="Filter capabilities, cloud services, verticals..."
+          class="w-full pl-10 pr-9 py-2 text-sm rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 transition"
+        />
+        <button id="mobile-clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1.5 cursor-pointer" aria-label="Clear search">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Horizontal Pill Bar (8 Hyperlinked Category Pills) -->
+    <div class="lg:hidden border-t border-slate-200/70 dark:border-slate-800/70 bg-slate-50/95 dark:bg-slate-900/95 overflow-x-auto no-scrollbar">
+      <div id="mobile-category-pills" class="flex items-center gap-2 px-4 py-2.5 min-w-max"></div>
+    </div>
+  </header>
+
+  <!-- Mobile Slide-Out Drawer (8 Hyperlinked Category Items) -->
+  <div id="mobile-drawer-backdrop" onclick="toggleMobileDrawer(false)" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden lg:hidden"></div>
+  <aside id="mobile-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-80 max-w-[85vw] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 transform -translate-x-full transition-transform duration-300 ease-in-out flex flex-col lg:hidden">
+    <div class="p-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-brand-600 text-white font-mono font-bold text-xs flex items-center justify-center">AO</div>
+        <span class="font-bold text-sm">All 8 Practice Categories</span>
+      </div>
+      <button onclick="toggleMobileDrawer(false)" class="p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer" aria-label="Close Menu">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+    <div id="drawer-nav-list" class="p-3 flex-1 overflow-y-auto space-y-1.5"></div>
+    <div class="p-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 space-y-2.5 text-xs">
+      <button onclick="toggleMobileDrawer(false); openAssessmentModal();" class="w-full py-2.5 px-3 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold text-center transition cursor-pointer">
+        Request Architecture Assessment
+      </button>
+      <button onclick="copyCapabilityBrief()" class="w-full py-2 px-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 font-medium text-center transition cursor-pointer">
+        Copy Executive Brief
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Corporate Hero Section -->
+    <section class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 sm:p-7 shadow-sm mb-6 sm:mb-8 relative overflow-hidden">
+      <div class="absolute -top-24 -right-24 w-72 h-72 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div class="space-y-3.5 max-w-3xl">
+          <div class="inline-flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+              24x7 Autonomous &amp; Managed DBRE Operations
+            </span>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              8 Core Practice Pillars &bull; 45 Enterprise Solutions
+            </span>
+          </div>
+
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
+            OnDemand<span class="text-brand-600 dark:text-brand-400">AnyOps</span>: Enterprise Database Reliability Engineering
+          </h1>
+          <p class="text-base sm:text-lg font-medium text-slate-700 dark:text-slate-200">
+            Zero-Downtime Cloud Migrations, High-Scale Architecture, Cloud Warehousing, IaC &amp; AIOps Observability
+          </p>
+          <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+            We engineer, automate, and govern mission-critical data platforms across <strong class="font-semibold text-slate-800 dark:text-slate-100">AWS (RDS, Aurora, DynamoDB, DocumentDB, Keyspaces, DMS, Data Pipeline, Redshift, ElastiCache, MemoryDB, OpenSearch), Azure (MySQL, PostgreSQL, MariaDB, Cosmos DB, Azure SQL), MongoDB Atlas, DataStax Astra DB, Snowflake, Databricks, and Microsoft Fabric</strong>. From 40-shard 5M TPS clusters and Oracle RAC/Exadata to 97+ zero-downtime migrations, FedRAMP compliance, and AI log diagnostics, OnDemandAnyOps turns database operations into a competitive advantage.
+          </p>
+
+          <div class="pt-1 flex flex-wrap items-center gap-2.5 sm:gap-3 text-xs sm:text-sm">
+            <button onclick="openAssessmentModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-500 text-white font-semibold shadow-sm shadow-brand-600/25 transition cursor-pointer">
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+              <span>Request Architecture Assessment</span>
+            </button>
+
+            <button onclick="copyCapabilityBrief()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/90 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-medium border border-slate-200 dark:border-slate-700 transition cursor-pointer">
+              <svg class="w-4 h-4 text-brand-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+              </svg>
+              <span>Copy Executive Brief</span>
+            </button>
+
+            <a href="#verticals-section" onclick="handleAnchorJump('verticals-section', event)" class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-brand-600 dark:text-brand-400 hover:bg-brand-500/10 font-semibold transition">
+              <span>Explore Case Studies</span>
+              <span>&darr;</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Proprietary Accelerators Card -->
+        <div class="lg:w-80 shrink-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 p-4 space-y-3">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Proprietary Accelerators &amp; Standards</div>
+          <div class="flex items-start gap-2.5">
+            <div class="p-2 rounded-lg bg-brand-500/10 text-brand-500 shrink-0 mt-0.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-slate-800 dark:text-slate-100">Direct Atlas Migration Blueprint</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Whitepaper methodology for On-Prem MongoDB 3.x &rarr; Atlas 5.0.x</div>
+            </div>
+          </div>
+          <div class="flex items-start gap-2.5">
+            <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-500 shrink-0 mt-0.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-slate-800 dark:text-slate-100">Autonomous FinOps Autoscaler</div>
+              <div class="text-[11px] text-slate-500 dark:text-slate-400">Containerized cluster tier scaling delivering ~25% infra savings</div>
+            </div>
+          </div>
+          <div class="pt-1.5 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+            <span>FedRAMP &bull; GDPR &bull; HIPAA Ready</span>
+            <span class="font-mono text-emerald-500 font-semibold">99.99% SLA</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. Top Hero Direct Jump Directory (All 8 Clickable Category Cards) -->
+      <div class="mt-6 pt-5 border-t border-slate-200/80 dark:border-slate-800/80">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Direct Jump Directory &mdash; All 8 DBRE Practice Categories</span>
+          <span class="text-[11px] font-mono text-brand-600 dark:text-brand-400">Click any category to jump directly to section</span>
+        </div>
+        <div id="hero-category-directory" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+      </div>
+
+      <!-- 6 Clickable KPI Benchmark Cards -->
+      <div class="mt-5 pt-5 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Verified Delivery Benchmarks (Click Any KPI to Jump to Practice Area)</span>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">Interactive Impact Strip</span>
+        </div>
+        <div id="kpi-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+      </div>
+
+      <!-- Interactive Cloud-Native Managed Services Strip (16 Clickable Badges: AWS • Azure • Astra) -->
+      <div class="mt-5 pt-5 border-t border-slate-200 dark:border-slate-800">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Cloud-Native Managed Services Coverage (AWS &bull; Azure &bull; Astra)</span>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-600 dark:text-brand-400 border border-brand-500/25">Click to Filter &amp; Jump</span>
+          </div>
+          <a href="#section-cloud-services" onclick="handleAnchorJump('section-cloud-services', event)" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+            Jump to Category 08: Cloud Services &rarr;
+          </a>
+        </div>
+        <div id="cloud-services-quickbar" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- Main Split Layout: Desktop Sticky Sidebar + All 8 Categories View -->
+    <div class="flex flex-col lg:flex-row gap-6 items-start">
+
+      <!-- 2. Desktop Sticky Sidebar (8 Hyperlinked Category Items) -->
+      <aside class="hidden lg:block w-72 shrink-0 sticky top-20 space-y-4">
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3 shadow-sm">
+          <div class="px-3 py-2 flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">All 8 Practice Categories</span>
+            <span class="text-[10px] font-mono text-brand-500">Jump Links</span>
+          </div>
+          <nav id="desktop-sidebar-nav" class="space-y-1 mt-1" aria-label="DBRE Categories"></nav>
+        </div>
+
+        <!-- Industry Vertical Quick Filter Card in Sidebar -->
+        <div class="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-4 shadow-sm">
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Filter by Industry Vertical</span>
+            <button id="reset-vertical-btn" onclick="selectVerticalFilter('all')" class="hidden text-xs text-brand-500 hover:underline font-medium cursor-pointer">Reset</button>
+          </div>
+          <div id="sidebar-vertical-filters" class="space-y-1.5"></div>
+        </div>
+      </aside>
+
+      <!-- Right / Main Content Area -->
+      <main class="flex-1 min-w-0 w-full space-y-6">
+
+        <!-- 5. Capability Scope Toggle, Isolate/Show All Toggle & Quick Jump Directory -->
+        <div id="all-categories-hub" class="category-anchor rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-3.5 sm:p-4 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <span class="font-bold uppercase tracking-wider text-slate-400">Capability Scope:</span>
+              <span id="scope-count-badge" class="font-mono font-semibold text-brand-600 dark:text-brand-400">All 8 Categories &bull; 45 Solutions</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="scope-filter-pills" class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200/80 dark:border-slate-800"></div>
+              <button id="focus-mode-btn" onclick="toggleFocusMode()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-200 hover:border-brand-500 transition cursor-pointer">
+                View: <span id="focus-mode-label" class="text-emerald-600 dark:text-emerald-400">Show All 8</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Jump to Category:</span>
+            <div id="quick-jump-links" class="flex flex-wrap items-center gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Active Filter Banner -->
+        <div id="active-filter-bar" class="hidden rounded-xl border border-brand-500/30 bg-brand-500/10 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-semibold text-brand-700 dark:text-brand-300">Active Filters:</span>
+            <span id="active-filter-tags" class="flex flex-wrap gap-1.5"></span>
+          </div>
+          <button onclick="resetAllFilters()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-500 transition cursor-pointer">
+            Clear All Filters
+          </button>
+        </div>
+
+        <!-- All 8 Category Sections Container -->
+        <div id="category-view-container" class="animate-fade-slide"></div>
+
+        <!-- 7 Anonymized Enterprise Industry Verticals -->
+        <section id="verticals-section" class="category-anchor rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 sm:p-7 shadow-sm">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Enterprise Industry Engagements &amp; Scale Verticals</h2>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Select any industry vertical to filter OnDemandAnyOps capabilities across all eight practice areas.</p>
+            </div>
+            <button onclick="selectVerticalFilter('all')" class="self-start sm:self-auto px-3.5 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              Show All Verticals
+            </button>
+          </div>
+          <div id="vertical-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Scrollable Architecture Assessment Modal (mailto:contact@ondemandanyops.com) -->
+  <div id="assessment-modal" class="fixed inset-0 z-50 hidden overflow-y-auto items-start sm:items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-xs">
+    <div class="w-full max-w-lg max-h-[90vh] my-auto flex flex-col rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-2xl animate-fade-slide relative overflow-hidden">
+      <!-- Sticky Header -->
+      <div class="shrink-0 flex items-start justify-between gap-3 p-5 sm:px-6 sm:pt-6 pb-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div>
+          <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">OnDemandAnyOps Advisory</span>
+          <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white mt-0.5">Request DBRE Architecture Assessment</h3>
+        </div>
+        <button onclick="closeAssessmentModal()" class="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="assessment-form" onsubmit="submitAssessmentForm(event)" class="flex flex-col flex-1 min-h-0">
+        <!-- Scrollable Form Body -->
+        <div class="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:px-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="form-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Name *</label>
+              <input id="form-name" type="text" required placeholder="Alex Rivera" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label for="form-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Work Email *</label>
+              <input id="form-email" type="email" required placeholder="architect@enterprise.com" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="form-stack" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Primary Database / Cloud Stack *</label>
+            <input id="form-stack" type="text" required placeholder="e.g., RDS, Aurora, MongoDB Atlas, Snowflake, Azure MySQL" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div>
+            <label for="modal-category-select" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Primary Practice Area</label>
+            <select id="modal-category-select" class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500">
+              <option value="ha-dr">1. Database Architecture &amp; High Availability (HA/DR)</option>
+              <option value="migrations">2. Zero-Downtime Migrations &amp; Upgrades</option>
+              <option value="automation">3. Infrastructure Automation, IaC &amp; DevOps (CI/CD)</option>
+              <option value="performance">4. Performance Tuning &amp; Capacity Optimization</option>
+              <option value="observability">5. Observability, Monitoring &amp; AIOps</option>
+              <option value="security">6. Security, Governance &amp; Compliance</option>
+              <option value="data-platforms">7. Cloud Data Platforms, Warehousing &amp; ELT</option>
+              <option value="cloud-services">8. Cloud-Native Managed Database &amp; Data Services</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="form-notes" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Assessment Notes &amp; Requirements</label>
+            <textarea id="form-notes" rows="4" placeholder="Describe your cluster scale, migration timeline, HA/DR goals, or compliance requirements..." class="w-full px-3.5 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+          </div>
+
+          <!-- Inline Confirmation & Fallback Box -->
+          <div id="assessment-confirmation" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 space-y-2.5 text-xs">
+            <div class="flex items-start gap-2 text-emerald-700 dark:text-emerald-300 font-semibold">
+              <svg class="w-4 h-4 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+              </svg>
+              <span>Opening your default email app with your pre-filled assessment request.</span>
+            </div>
+            <p class="text-slate-600 dark:text-slate-300 leading-relaxed">
+              If your email client did not open automatically, click
+              <a id="fallback-mailto-link" href="mailto:contact@ondemandanyops.com" class="font-semibold text-brand-600 dark:text-brand-400 underline hover:opacity-80">contact@ondemandanyops.com</a>
+              or copy the formatted request details below.
+            </p>
+            <button type="button" onclick="copyAssessmentDetails()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-semibold hover:border-brand-500 transition cursor-pointer">
+              Copy Request Details
+            </button>
+          </div>
+        </div>
+
+        <!-- Sticky Footer -->
+        <div class="shrink-0 px-5 sm:px-6 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900/95 flex flex-wrap items-center justify-between gap-2.5">
+          <button type="button" onclick="sendViaEmailClient()" class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-brand-500/30 bg-brand-500/10 text-brand-600 dark:text-brand-400 hover:bg-brand-500/20 transition cursor-pointer">
+            Open in Email App &nearr;
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeAssessmentModal()" class="px-4 py-2.5 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer">
+              Cancel
+            </button>
+            <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-500 text-white shadow-sm shadow-brand-600/25 transition cursor-pointer">
+              Submit Request
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Floating Utility Bar (Bottom-Right: All 8 Categories & Back to Top Only) -->
+  <div class="fixed bottom-5 right-4 z-30 flex items-center gap-2">
+    <a href="#all-categories-hub" onclick="handleAnchorJump('all-categories-hub', event)" class="px-3.5 py-2.5 rounded-full bg-white/95 dark:bg-slate-900/95 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-lg backdrop-blur-md text-xs font-semibold hover:border-brand-500 transition flex items-center gap-1.5">
+      <svg class="w-3.5 h-3.5 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+      <span>All 8 Categories</span>
+    </a>
+    <a href="#top" onclick="handleAnchorJump('top', event)" aria-label="Back to Top" class="p-2.5 rounded-full bg-brand-600 hover:bg-brand-500 text-white shadow-lg shadow-brand-600/30 transition">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+      </svg>
+    </a>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 mt-12 py-8 bg-white dark:bg-slate-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+      <div class="flex flex-wrap items-center gap-2">
+        <a href="#top" onclick="resetToHome(event)" class="font-bold text-slate-800 dark:text-slate-200 hover:text-brand-600 dark:hover:text-brand-400 transition" title="Return to Home (Default View)">OnDemand<span class="text-brand-600 dark:text-brand-400">AnyOps</span></a>
+        <span>&mdash; Enterprise Database Reliability Engineering &amp; Cloud Data Platforms</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <button onclick="openAssessmentModal()" class="hover:text-brand-500 transition font-medium cursor-pointer">Architecture Advisory</button>
+        <span>&bull;</span>
+        <button onclick="copyCapabilityBrief()" class="hover:text-brand-500 transition font-medium cursor-pointer">Copy Executive Brief</button>
+        <span>&bull;</span>
+        <span class="font-mono text-xs">24x7 Global SRE Coverage</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DATA MODEL: 16 Cloud-Native Badges, 8 Categories, 6 KPIs, 7 Verticals, 45 Cards
+    // =========================================================================
+    const CLOUD_SERVICE_BADGES = [
+      { label: 'Amazon RDS', query: 'RDS', provider: 'AWS' },
+      { label: 'Amazon Aurora', query: 'Aurora', provider: 'AWS' },
+      { label: 'DynamoDB', query: 'DynamoDB', provider: 'AWS' },
+      { label: 'DocumentDB', query: 'DocumentDB', provider: 'AWS' },
+      { label: 'Amazon Keyspaces', query: 'Keyspaces', provider: 'AWS' },
+      { label: 'AWS DMS', query: 'DMS', provider: 'AWS' },
+      { label: 'AWS Data Pipeline', query: 'Data Pipeline', provider: 'AWS' },
+      { label: 'Amazon Redshift', query: 'Redshift', provider: 'AWS' },
+      { label: 'ElastiCache (Redis/Valkey)', query: 'ElastiCache', provider: 'AWS' },
+      { label: 'MemoryDB', query: 'MemoryDB', provider: 'AWS' },
+      { label: 'OpenSearch', query: 'OpenSearch', provider: 'AWS' },
+      { label: 'DataStax Astra DB', query: 'Astra', provider: 'Multi-Cloud' },
+      { label: 'Azure DB for MySQL', query: 'Azure MySQL', provider: 'Azure' },
+      { label: 'Azure DB for PostgreSQL', query: 'Azure PostgreSQL', provider: 'Azure' },
+      { label: 'Azure DB for MariaDB', query: 'Azure MariaDB', provider: 'Azure' },
+      { label: 'Cosmos DB', query: 'Cosmos DB', provider: 'Azure' }
+    ];
+
+    const CATEGORIES = [
+      {
+        id: 'ha-dr',
+        sectionId: 'section-ha-dr',
+        shortTitle: '1. Architecture & HA/DR',
+        title: '1. Database Architecture & High Availability (HA/DR)',
+        badge: 'Category 01',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>`,
+        summary: 'Fault-tolerant, multi-region database topologies engineered for 99.99% uptime and sub-second failover under extreme throughput.'
+      },
+      {
+        id: 'migrations',
+        sectionId: 'section-migrations',
+        shortTitle: '2. Zero-Downtime Migrations',
+        title: '2. Zero-Downtime Migrations & Upgrades',
+        badge: 'Category 02',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>`,
+        summary: 'Complex cross-cloud, cross-engine, real-time CDC, and major version migrations executed under live production traffic.'
+      },
+      {
+        id: 'automation',
+        sectionId: 'section-automation',
+        shortTitle: '3. IaC & DevOps CI/CD',
+        title: '3. Infrastructure Automation, IaC & DevOps (CI/CD)',
+        badge: 'Category 03',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>`,
+        summary: 'Declarative Terraform/Ansible modules, Liquibase schema CI/CD, autonomous autoscaling engines, and fleet automation.'
+      },
+      {
+        id: 'performance',
+        sectionId: 'section-performance',
+        shortTitle: '4. Performance & FinOps',
+        title: '4. Performance Tuning & Capacity Optimization',
+        badge: 'Category 04',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+        summary: 'Engine-level query, T-SQL, Exadata, and JVM tuning paired with big-table purging, cloud FinOps governance, and PoCs.'
+      },
+      {
+        id: 'observability',
+        sectionId: 'section-observability',
+        shortTitle: '5. Observability & AIOps',
+        title: '5. Observability, Monitoring & AIOps',
+        badge: 'Category 05',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`,
+        summary: 'Full-stack telemetry, open-source observability migrations, executive BI dashboards, and AI log diagnostics.'
+      },
+      {
+        id: 'security',
+        sectionId: 'section-security',
+        shortTitle: '6. Security & Compliance',
+        title: '6. Security, Governance & Compliance',
+        badge: 'Category 06',
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
+        summary: 'Zero-trust identity federation, automated PII/PHI data scrubbing, catalog lineage, and FedRAMP/GDPR/HIPAA controls.'
+      },
+      {
+        id: 'data-platforms',
+        sectionId: 'section-data-platforms',
+        shortTitle: '7. Data Platforms & ELT',
+        title: '7. Cloud Data Platforms, Warehousing & ELT',
+        badge: 'Category 07 • Expanded',
+        isNewCategory: true,
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>`,
+        summary: 'Modern cloud data warehouses, unified lakehouses, modular ELT pipelines, and distributed search/big-data platforms.'
+      },
+      {
+        id: 'cloud-services',
+        sectionId: 'section-cloud-services',
+        shortTitle: '8. Cloud DB Services',
+        title: '8. Cloud-Native Managed Database & Data Services',
+        badge: 'Category 08 • Cloud Native',
+        isNewCategory: true,
+        icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>`,
+        summary: 'Architecture, migration, tuning, and 24x7 reliability operations for native managed DB services across AWS, Azure, and DataStax Astra.'
+      }
+    ];
+
+    const KPI_METRICS = [
+      { value: '97+', label: 'Clusters Migrated', targetSection: 'section-migrations', sub: 'On-Prem 3.x → Atlas 5.0.x' },
+      { value: '30TB', label: '40-Shard MongoDB', targetSection: 'section-ha-dr', sub: '1M–5M TPS @ 24x7' },
+      { value: '~25%', label: 'FinOps Infra Savings', targetSection: 'section-automation', sub: 'Autonomous Autoscaler' },
+      { value: '30K', label: 'IOPS / 5K Conns MySQL', targetSection: 'section-performance', sub: 'OLTP Concurrency Tuning' },
+      { value: '50-Node', label: '20TB Cassandra/Spark', targetSection: 'section-ha-dr', sub: 'Distributed NoSQL Scale' },
+      { value: '99.99%', label: 'HA/DR Uptime', targetSection: 'section-cloud-services', sub: 'AWS, Azure & Astra SLAs' }
+    ];
+
+    const VERTICALS = [
+      {
+        id: 'media',
+        name: 'Global Media & Streaming',
+        scale: 'OTT, Live Sports & Digital News',
+        badgeColor: 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/20',
+        summary: 'GitHub Workflows & Terraform DB automation, Atlas OIDC/SAML security modules, Redis-to-Valkey ElastiCache migration, Global Aurora PostgreSQL upgrades, and LangChain AI log diagnostics.'
+      },
+      {
+        id: 'cpaas',
+        name: 'Cloud Communication',
+        scale: 'Messaging, Contact Center & FedRAMP',
+        badgeColor: 'bg-brand-500/10 text-brand-600 dark:text-brand-400 border-brand-500/20',
+        summary: '97+ direct On-Prem to MongoDB Atlas migrations, containerized custom autoscaling (~25% savings), FedRAMP / Atlas4Gov Cloud, and zero-downtime Azure & RDS upgrades.'
+      },
+      {
+        id: 'saas',
+        name: 'Global Digital Experience & SaaS',
+        scale: '40+ Cloud Services & E-Commerce',
+        badgeColor: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20',
+        summary: '40-shard 30TB MongoDB clusters (1M–5M TPS), 50-node 20TB Cassandra/Spark clusters, 30K IOPS MySQL systems, Chef automation, and Datadog-to-Prometheus/Grafana migrations.'
+      },
+      {
+        id: 'corporate',
+        name: 'Fortune 500 Corporate IT',
+        scale: 'Core Apps & Hybrid Data Centers',
+        badgeColor: 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20',
+        summary: '2.4TB+ MySQL Enterprise Backup & NDB clusters, 12+ node Cassandra JVM tuning, V2VDC migrations, and PostgreSQL major upgrades.'
+      },
+      {
+        id: 'telecom',
+        name: '4G Telecom & Digital Media',
+        scale: '3GPP Charging, VoD & Streaming',
+        badgeColor: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20',
+        summary: 'Carrier-grade 24x7 availability via three-tier GTID MySQL replication, multi-node Cassandra clusters, and Hadoop/Hortonworks offload.'
+      },
+      {
+        id: 'banking',
+        name: 'Banking, Capital Markets & Payments',
+        scale: 'Financial Ledgers & Payment Switches',
+        isAddon: true,
+        badgeColor: 'bg-violet-500/10 text-violet-600 dark:text-violet-400 border-violet-500/20',
+        summary: 'Oracle RAC, Exadata, Data Guard & GoldenGate active-active topologies alongside MySQL MHA & Enterprise Backup for 24x7 payment gateways.'
+      },
+      {
+        id: 'hcm-health',
+        name: 'Enterprise HCM, Healthcare & Insurance',
+        scale: 'Workforce Platforms, Payers & Carriers',
+        isAddon: true,
+        badgeColor: 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20',
+        summary: 'SQL Server Always On HA, T-SQL optimization, automated big-table purging & PII/PHI scrubbing, plus Snowflake, Microsoft Fabric & OneLake modernization.'
+      }
+    ];
+
+    const WORK_ITEMS = [
+      // Category 1: HA/DR (7 cards)
+      { id: 'ha-1', category: 'ha-dr', vertical: 'saas', title: '40-Shard MongoDB Cluster Architecture (30TB, 1M–5M TPS)', metric: '30TB • 1M–5M TPS', description: 'Fault-tolerant 40-shard MongoDB clusters powering 40+ global digital experience microservices with continuous 24x7 high availability.', tags: ['MongoDB', 'Sharding', '24x7 HA'] },
+      { id: 'ha-2', category: 'ha-dr', vertical: 'saas', title: '50-Node DSE Cassandra, Spark & Solr Clusters (20TB)', metric: '50 Nodes • 20TB', description: 'Multi-node Apache & DataStax Enterprise Cassandra integrated with DSE Spark, DSE Solr, and DSEFS for distributed analytics and search.', tags: ['Cassandra', 'DSE Spark', 'DSE Solr'] },
+      { id: 'ha-3', category: 'ha-dr', vertical: 'cpaas', title: 'MariaDB MaxScale, Percona XtraDB & Tungsten MySQL', metric: 'Sub-Second Failover', description: 'MariaDB MaxScale HA Proxy failover, Multi-Channel replication across Percona XtraDB Clusters, and Tungsten MySQL topologies.', tags: ['MariaDB MaxScale', 'Percona XtraDB', 'Tungsten MySQL'] },
+      { id: 'ha-4', category: 'ha-dr', vertical: 'media', title: 'Global Aurora & Three-Tier GTID / NDB Replication', metric: 'Global Multi-Region', description: 'Global Amazon Aurora clusters, multi-region DR topologies, MySQL NDB Cluster Manager, and three-tier GTID replication.', tags: ['Aurora Global', 'MySQL GTID', 'NDB Cluster'] },
+      { id: 'ha-5', category: 'ha-dr', vertical: 'banking', isAddon: true, title: 'Oracle RAC, Exadata, Data Guard & GoldenGate', metric: 'Zero-RPO Financial SLA', description: 'Mission-critical Oracle Real Application Clusters (RAC), Exadata engineered systems, Data Guard, and GoldenGate active-active replication.', tags: ['Oracle RAC', 'Oracle Exadata', 'Data Guard', 'GoldenGate'] },
+      { id: 'ha-6', category: 'ha-dr', vertical: 'hcm-health', isAddon: true, title: 'SQL Server Always On Availability Groups & Failover Clustering', metric: 'Windows & Azure SQL HA', description: 'High-availability SQL Server environments on Windows Server and Azure SQL utilizing Always On AGs and Failover Clustering.', tags: ['SQL Server', 'Always On AG', 'Azure SQL'] },
+      { id: 'ha-7', category: 'ha-dr', vertical: 'banking', isAddon: true, title: 'MySQL Master High Availability (MHA) & Archival Topologies', metric: 'Automated Failover', description: 'Open-source MySQL MHA automated master failover, DB archival pipelines, and MySQL Enterprise Backup for 24x7 payment switches.', tags: ['MySQL MHA', 'DB Archival', 'Linux'] },
+
+      // Category 2: Zero-Downtime Migrations (6 cards)
+      { id: 'mig-1', category: 'migrations', vertical: 'cpaas', title: '97+ On-Prem MongoDB 3.x → Atlas 5.0.x Migrations', metric: '97+ Clusters', description: 'Direct migrations from On-Prem MongoDB 3.2/3.4/3.6 to MongoDB Atlas 5.0.x backed by our whitepaper migration blueprint.', tags: ['MongoDB Atlas', 'Direct Migration', 'Whitepaper Blueprint'] },
+      { id: 'mig-2', category: 'migrations', vertical: 'media', title: 'ElastiCache Redis → Valkey & Global Aurora PostgreSQL', metric: 'Zero-Disruption Cutover', description: 'Live migrations from Redis to open-source Valkey on AWS ElastiCache and major PostgreSQL upgrades across Global Aurora clusters.', tags: ['ElastiCache', 'Redis', 'Valkey', 'Aurora PostgreSQL'] },
+      { id: 'mig-3', category: 'migrations', vertical: 'cpaas', title: 'Azure MySQL Single → Flexible Server & MariaDB → Aurora', metric: 'Transactional Zero-Downtime', description: 'Zero-downtime Azure MySQL Single-to-Flexible Server migrations via VNet Private Endpoints and MariaDB 10.5.x to Aurora MySQL.', tags: ['Azure MySQL', 'Flexible Server', 'Aurora MySQL'] },
+      { id: 'mig-4', category: 'migrations', vertical: 'saas', title: 'Online Schema Changes & Multi-Gen Engine Upgrades', metric: 'Live Schema Evolution', description: 'Non-blocking Online Schema Changes (OSC) on critical MySQL tables, MongoDB 3.4→4.0, DSE Cassandra 4.6→5.1, and PostgreSQL upgrades.', tags: ['Online Schema Change', 'DSE Cassandra', 'PostgreSQL'] },
+      { id: 'mig-5', category: 'migrations', vertical: 'banking', isAddon: true, title: 'Real-Time CDC via HVR & Oracle GoldenGate', metric: 'Streaming CDC', description: 'Continuous low-latency heterogeneous replication pipelines using HVR, Oracle GoldenGate, and AWS DMS for zero-downtime cutovers.', tags: ['HVR', 'Oracle GoldenGate', 'AWS DMS', 'CDC'] },
+      { id: 'mig-6', category: 'migrations', vertical: 'hcm-health', isAddon: true, title: 'Legacy Data Warehouse Modernization to Snowflake, Fabric & Databricks', metric: 'Cloud Lakehouse', description: 'Phased modernization of legacy SQL Server, Oracle, and Hadoop warehouses into Snowflake, Microsoft Fabric (OneLake), and Databricks.', tags: ['Snowflake', 'Microsoft Fabric', 'Databricks'] },
+
+      // Category 3: Automation & IaC (6 cards)
+      { id: 'auto-1', category: 'automation', vertical: 'cpaas', title: 'Containerized Atlas Autoscaling (~25% Cost Savings)', metric: '~25% Cost Savings', description: 'Containerized HA autoscaling engine integrated with Jenkins CI/CD to dynamically scale MongoDB Atlas tiers based on live load.', tags: ['MongoDB Atlas', 'Autoscaling', 'Containers', 'FinOps'] },
+      { id: 'auto-2', category: 'automation', vertical: 'media', title: 'Terraform & GitHub Workflows CI/CD', metric: 'Declarative GitOps', description: 'End-to-end IaC modules using Terraform and GitHub Workflows for automated DB provisioning, parameter governance, and onboarding.', tags: ['Terraform', 'GitHub Workflows', 'CI/CD'] },
+      { id: 'auto-3', category: 'automation', vertical: 'cpaas', title: 'Multi-Service FedRAMP Terraform Onboarding', metric: '8+ Services Automated', description: 'Automated FedRAMP onboarding deploying AWS RDS, MongoDB Atlas, ElastiCache, OpenSearch, Kafka, DynamoDB, and Athena/Glue.', tags: ['FedRAMP', 'Terraform', 'RDS', 'OpenSearch'] },
+      { id: 'auto-4', category: 'automation', vertical: 'saas', title: 'Chef v12→v16 & Automated Backup Suites', metric: 'Zero-Touch Ops', description: 'Modernized Chef cookbooks across RHEL/CentOS/Amazon Linux automating Mongo/Cassandra setup, incremental backups, and MEB.', tags: ['Chef', 'Python', 'Bash', 'Backup Automation'] },
+      { id: 'auto-5', category: 'automation', vertical: 'hcm-health', isAddon: true, title: 'Liquibase Automated Schema CI/CD & Azure DevOps / GitHub Actions / Ansible', metric: 'Release Governance', description: 'Declarative database schema versioning, PR validation, and safe rollbacks via Liquibase with Azure DevOps, GitHub Actions, and Ansible.', tags: ['Liquibase', 'Azure DevOps', 'GitHub Actions', 'Ansible'] },
+      { id: 'auto-6', category: 'automation', vertical: 'hcm-health', isAddon: true, title: 'Windows PowerShell & Linux Bash Fleet Automation + Copilot Workflows', metric: 'Cross-OS Toil Removal', description: 'Modular PowerShell and Bash automation suites accelerated by standardized GitHub Copilot and Microsoft Copilot engineering workflows.', tags: ['PowerShell', 'Bash', 'Copilot'] },
+
+      // Category 4: Performance & FinOps (6 cards)
+      { id: 'perf-1', category: 'performance', vertical: 'saas', title: '30K IOPS & 5K Conns MySQL Tuning', metric: '30K IOPS • 5K Conns', description: 'Buffer pool, thread concurrency, query plan, and 1TB+ indexing optimization sustaining 30,000 IOPS and 5,000+ concurrent connections.', tags: ['MySQL Tuning', '30K IOPS', 'Indexing'] },
+      { id: 'perf-2', category: 'performance', vertical: 'cpaas', title: 'Redis vs. ElastiCache vs. MemoryDB PoCs', metric: 'Architecture PoC', description: 'Latency, durability, and TCO benchmarks comparing Enterprise Redis, AWS ElastiCache, and MemoryDB alongside DocumentDB & Keyspaces.', tags: ['Redis', 'ElastiCache', 'MemoryDB', 'PoC'] },
+      { id: 'perf-3', category: 'performance', vertical: 'cpaas', title: 'Atlas Monthly FinOps & Billing Governance', metric: 'FinOps Control', description: 'Custom Atlas billing and utilization dashboards governing monthly cloud database spend and capacity forecasting.', tags: ['FinOps', 'MongoDB Atlas', 'Billing'] },
+      { id: 'perf-4', category: 'performance', vertical: 'corporate', title: 'Cassandra JVM & Compaction Tuning', metric: 'Low-Latency NoSQL', description: 'JVM heap sizing, GC pause reduction, compaction strategy tuning, and repair scheduling across 12-to-50 node Cassandra rings.', tags: ['Cassandra JVM', 'Compaction', 'Tuning'] },
+      { id: 'perf-5', category: 'performance', vertical: 'hcm-health', isAddon: true, title: 'T-SQL Query Optimization & Automated Big-Table Purging/Archival', metric: 'Sub-Second OLTP', description: 'Refactored complex T-SQL stored procedures, resolved blocking/deadlocks, and automated partitioning, archival, and purging.', tags: ['T-SQL', 'SQL Server', 'Table Purging'] },
+      { id: 'perf-6', category: 'performance', vertical: 'banking', isAddon: true, title: 'Oracle Exadata/RAC Tuning & Snowflake Compute Credit Governance', metric: 'Credit Efficiency', description: 'Oracle RAC/Exadata AWR tuning alongside Snowflake virtual warehouse auto-suspend, sizing, and credit cost governance.', tags: ['Oracle Exadata', 'Oracle RAC', 'Snowflake FinOps'] },
+
+      // Category 5: Observability & AIOps (5 cards)
+      { id: 'obs-1', category: 'observability', vertical: 'media', title: 'LangChain AI Agent PoC for DB Log Analysis', metric: 'AIOps Diagnostics', description: 'LLM-powered LangChain agent parsing, correlating, and diagnosing anomalies across complex database error and slow-query logs.', tags: ['LangChain', 'AI Agent', 'AIOps'] },
+      { id: 'obs-2', category: 'observability', vertical: 'saas', title: 'Datadog → Prometheus + Grafana Migration', metric: 'License Savings', description: 'Migrated telemetry and alerting from commercial Datadog agents to self-managed Prometheus exporters and Grafana dashboards.', tags: ['Prometheus', 'Grafana', 'Datadog'] },
+      { id: 'obs-3', category: 'observability', vertical: 'cpaas', title: '360° Splunk/CloudWatch/OpsCenter/OEM Telemetry', metric: 'Unified Alerting', description: 'Integrated Atlas Prometheus metrics and centralized alerting across Splunk, AWS CloudWatch, DataStax OpsCenter, and Oracle OEM.', tags: ['Splunk', 'CloudWatch', 'OpsCenter', 'Oracle OEM'] },
+      { id: 'obs-4', category: 'observability', vertical: 'media', isAddon: true, title: 'Azure AI Foundry Intelligent Diagnostics', metric: 'Enterprise AIOps', description: 'Enterprise-governed LLM diagnostic assistants on Azure AI Foundry accelerating root-cause analysis across hybrid DB telemetry.', tags: ['Azure AI Foundry', 'AIOps', 'Azure'] },
+      { id: 'obs-5', category: 'observability', vertical: 'hcm-health', isAddon: true, title: 'Power BI Executive SLA, Capacity & FinOps Dashboards', metric: 'Executive BI', description: 'Interactive Power BI dashboards unifying SLA compliance, query performance trends, storage forecasts, and cloud FinOps spend.', tags: ['Power BI', 'SLA', 'FinOps'] },
+
+      // Category 6: Security & Compliance (6 cards)
+      { id: 'sec-1', category: 'security', vertical: 'media', title: 'MongoDB OIDC Okta Terraform Module', metric: 'Zero-Trust IAM', description: 'Reusable Terraform modules enforcing federated OpenID Connect (OIDC) human database access through Okta with no static passwords.', tags: ['MongoDB OIDC', 'Okta', 'Terraform'] },
+      { id: 'sec-2', category: 'security', vertical: 'media', title: 'Atlas SAML GUI Auth & S3 Audit Log Exports', metric: 'Audit Trail', description: 'Terraform-managed SAML GUI authentication for MongoDB Atlas alongside automated tamper-evident audit log exports to AWS S3.', tags: ['SAML', 'Audit Logging', 'AWS S3'] },
+      { id: 'sec-3', category: 'security', vertical: 'cpaas', title: 'FedRAMP / Atlas4Gov & GDPR / HIPAA Controls', metric: 'Regulated Cloud', description: 'Regulated government cloud architectures on Atlas4Gov and AWS FedRAMP with GDPR/HIPAA encryption, RBAC, and change governance.', tags: ['FedRAMP', 'Atlas4Gov', 'GDPR', 'HIPAA'] },
+      { id: 'sec-4', category: 'security', vertical: 'cpaas', title: 'Azure Private Endpoints & HashiCorp Vault', metric: 'Zero Public Exposure', description: 'Perimeter isolation via Azure Private Endpoints, VNet peering, TLS in transit, KMS at rest, and HashiCorp Vault dynamic secrets.', tags: ['Private Endpoints', 'VNet', 'HashiCorp Vault'] },
+      { id: 'sec-5', category: 'security', vertical: 'hcm-health', isAddon: true, title: 'Automated PII/PHI Data Scrubbing & Anonymization Pipelines', metric: 'Safe Non-Prod Refresh', description: 'Automated SQL/PowerShell/Python masking scripts sanitizing sensitive PII and PHI during non-production database refreshes.', tags: ['Data Scrubbing', 'PII/PHI', 'HIPAA'] },
+      { id: 'sec-6', category: 'security', vertical: 'hcm-health', isAddon: true, title: 'Enterprise Cloud Data Governance & Lineage (Snowflake, Fabric & OneLake)', metric: 'Unified Catalog', description: 'Fine-grained RBAC, catalog governance, and end-to-end metadata lineage across Snowflake, Microsoft Fabric, and OneLake.', tags: ['Data Governance', 'Snowflake', 'Microsoft Fabric', 'OneLake'] },
+
+      // Category 7: Cloud Data Platforms & ELT (8 cards)
+      { id: 'dp-1', category: 'data-platforms', vertical: 'hcm-health', isAddon: true, title: 'Snowflake Enterprise Warehousing', metric: 'Elastic Cloud DW', description: 'Multi-domain Snowflake data warehousing, role hierarchies, Zero-Copy Cloning, Time Travel, and compute cost governance.', tags: ['Snowflake', 'Data Warehouse'] },
+      { id: 'dp-2', category: 'data-platforms', vertical: 'hcm-health', isAddon: true, title: 'Microsoft Fabric & OneLake', metric: 'Unified Lakehouse', description: 'End-to-end Microsoft Fabric workspaces unified on OneLake shortcuts, Delta Parquet storage, and Direct Lake BI serving.', tags: ['Microsoft Fabric', 'OneLake'] },
+      { id: 'dp-3', category: 'data-platforms', vertical: 'saas', isAddon: true, title: 'Databricks Lakehouse', metric: 'Delta & Unity Catalog', description: 'Scalable Databricks Delta Lake pipelines, Spark cluster tuning, and Unity Catalog governance for analytics and ML workloads.', tags: ['Databricks', 'Delta Lake'] },
+      { id: 'dp-4', category: 'data-platforms', vertical: 'hcm-health', isAddon: true, title: 'DBT Cloud & DBT Core', metric: 'Analytics Engineering', description: 'Modular, version-controlled SQL transformation models with automated data quality testing and documentation in DBT.', tags: ['DBT Cloud', 'DBT Core', 'ELT'] },
+      { id: 'dp-5', category: 'data-platforms', vertical: 'hcm-health', isAddon: true, title: 'Astronomer Airflow Orchestration', metric: 'Reliable DAGs', description: 'Production-grade workflow orchestration on Astronomer Airflow managing complex ELT dependencies, SLAs, and retries.', tags: ['Astronomer Airflow', 'Orchestration'] },
+      { id: 'dp-6', category: 'data-platforms', vertical: 'hcm-health', isAddon: true, title: 'Azure Data Factory (ADF)', metric: 'Hybrid Integration', description: 'Automated ingestion and hybrid data movement pipelines connecting on-premises sources to Azure cloud lakehouses via ADF.', tags: ['Azure Data Factory', 'ADF', 'ETL'] },
+      { id: 'dp-7', category: 'data-platforms', vertical: 'telecom', isAddon: true, title: 'Hadoop / Hortonworks', metric: 'Big Data Scale', description: 'Multi-rack Hadoop and Hortonworks cluster operations alongside phased offload strategies to modern cloud lakehouses.', tags: ['Hadoop', 'Hortonworks', 'Big Data'] },
+      { id: 'dp-8', category: 'data-platforms', vertical: 'saas', isAddon: true, title: 'Apache Solr & OpenSearch Analytics', metric: 'Real-Time Search', description: 'High-throughput Apache Solr and OpenSearch clusters powering low-latency catalog search, indexing, and log analytics.', tags: ['Apache Solr', 'OpenSearch', 'Search'] },
+
+      // Category 8: Cloud-Native Managed Database & Data Services (5 cards)
+      { id: 'cs-1', category: 'cloud-services', vertical: 'cpaas', isAddon: true, title: 'Amazon RDS & Amazon Aurora', metric: 'Multi-AZ & Global', description: 'Full-lifecycle engineering for Amazon RDS (MySQL, PostgreSQL, MariaDB, Oracle, SQL Server) and Aurora Global / Serverless v2 with automated failover and upgrades.', tags: ['RDS', 'Aurora', 'Aurora PostgreSQL', 'Aurora MySQL'] },
+      { id: 'cs-2', category: 'cloud-services', vertical: 'saas', isAddon: true, title: 'Amazon DynamoDB, DocumentDB, Keyspaces & DataStax Astra DB', metric: 'Serverless NoSQL', description: 'Global Tables & DAX on DynamoDB, MongoDB-compatible DocumentDB clusters, Amazon Keyspaces (Cassandra), and serverless multi-region DataStax Astra DB.', tags: ['DynamoDB', 'DocumentDB', 'Keyspaces', 'Astra', 'DataStax Astra'] },
+      { id: 'cs-3', category: 'cloud-services', vertical: 'cpaas', isAddon: true, title: 'AWS DMS, AWS Data Pipeline, Glue & Amazon Redshift', metric: 'Cloud CDC & Petabyte DW', description: 'Continuous migrations with AWS DMS & SCT, automated S3 workflows with AWS Data Pipeline & Glue, and Redshift RA3/Serverless warehousing.', tags: ['DMS', 'AWS DMS', 'Data Pipeline', 'Redshift', 'Glue'] },
+      { id: 'cs-4', category: 'cloud-services', vertical: 'media', isAddon: true, title: 'Amazon ElastiCache (Redis & Valkey), MemoryDB & Amazon OpenSearch', metric: 'Sub-ms Cache & Search', description: 'Cluster-mode Multi-AZ ElastiCache (Redis-to-Valkey migrations), durable MemoryDB primary stores, and OpenSearch UltraWarm/ISM lifecycle tuning.', tags: ['ElastiCache', 'Valkey', 'Redis', 'MemoryDB', 'OpenSearch'] },
+      { id: 'cs-5', category: 'cloud-services', vertical: 'hcm-health', isAddon: true, title: 'Microsoft Azure Managed Database Services', metric: 'Zone-Redundant PaaS', description: 'Azure Database for MySQL (Single-to-Flexible Server VNet migrations), Azure Database for PostgreSQL, Azure Database for MariaDB, Azure Cosmos DB, and Azure SQL.', tags: ['Azure MySQL', 'Azure PostgreSQL', 'Azure MariaDB', 'Cosmos DB', 'Azure SQL'] }
+    ];
+
+    // =========================================================================
+    // STATE & LIFECYCLE
+    // =========================================================================
+    const state = {
+      activeSection: 'section-ha-dr',
+      focusCategoryId: null,
+      selectedVertical: 'all',
+      scopeFilter: 'all',
+      searchQuery: ''
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTheme();
+      const targetOnLoad = resolveInitialHash();
+      renderAll();
+      bindEvents();
+      setupScrollSpy();
+      if (targetOnLoad) setTimeout(() => scrollToElementId(targetOnLoad), 120);
+    });
+
+    function initTheme() {
+      const saved = localStorage.getItem('ondemandanyops-theme');
+      document.documentElement.classList.toggle('dark', saved !== 'light');
+    }
+
+    function resolveInitialHash() {
+      const raw = window.location.hash.replace('#', '').trim();
+      if (!raw) return null;
+      const matchedCat = CATEGORIES.find(c => c.sectionId === raw || c.id === raw);
+      if (matchedCat) {
+        state.activeSection = matchedCat.sectionId;
+        return matchedCat.sectionId;
+      }
+      return document.getElementById(raw) ? raw : null;
+    }
+
+    function setupScrollSpy() {
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          window.requestAnimationFrame(() => {
+            if (!state.focusCategoryId) {
+              let current = CATEGORIES[0].sectionId;
+              for (const cat of CATEGORIES) {
+                const el = document.getElementById(cat.sectionId);
+                if (el && el.getBoundingClientRect().top <= 210) current = cat.sectionId;
+              }
+              if (state.activeSection !== current) {
+                state.activeSection = current;
+                renderNavigation();
+                renderQuickJumpLinks();
+              }
+            }
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+    }
+
+    function bindEvents() {
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+        localStorage.setItem('ondemandanyops-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+      });
+
+      document.getElementById('mobile-menu-btn').addEventListener('click', () => toggleMobileDrawer(true));
+
+      const desktopInput = document.getElementById('global-search-input');
+      const mobileInput = document.getElementById('mobile-search-input');
+      const onSearch = (val) => {
+        state.searchQuery = val;
+        if (desktopInput.value !== val) desktopInput.value = val;
+        if (mobileInput.value !== val) mobileInput.value = val;
+        updateClearSearchButtons();
+        renderCloudServicesQuickbar();
+        renderAllCategories();
+        renderActiveFilterBar();
+      };
+      desktopInput.addEventListener('input', e => onSearch(e.target.value));
+      mobileInput.addEventListener('input', e => onSearch(e.target.value));
+    }
+
+    function updateClearSearchButtons() {
+      const has = state.searchQuery.trim().length > 0;
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !has);
+      document.getElementById('mobile-clear-search-btn').classList.toggle('hidden', !has);
+    }
+
+    function clearSearch() {
+      state.searchQuery = '';
+      document.getElementById('global-search-input').value = '';
+      document.getElementById('mobile-search-input').value = '';
+      updateClearSearchButtons();
+      renderCloudServicesQuickbar();
+      renderAllCategories();
+      renderActiveFilterBar();
+    }
+
+    function toggleMobileDrawer(open) {
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        requestAnimationFrame(() => drawer.classList.remove('-translate-x-full'));
+      } else {
+        drawer.classList.add('-translate-x-full');
+        setTimeout(() => backdrop.classList.add('hidden'), 280);
+      }
+    }
+
+    function matchesScope(item) {
+      if (state.scopeFilter === 'core') return !item.isAddon;
+      if (state.scopeFilter === 'addon') return !!item.isAddon;
+      return true;
+    }
+
+    // =========================================================================
+    // NAVIGATION & FILTER ACTIONS
+    // =========================================================================
+    function scrollToElementId(elementId) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el.classList.remove('target-highlight');
+      void el.offsetWidth;
+      el.classList.add('target-highlight');
+    }
+
+    function handleAnchorJump(targetSectionId, event) {
+      if (event) event.preventDefault();
+      const matchedCat = CATEGORIES.find(c => c.sectionId === targetSectionId);
+      if (matchedCat) {
+        state.activeSection = matchedCat.sectionId;
+        if (state.focusCategoryId && state.focusCategoryId !== matchedCat.id) {
+          state.focusCategoryId = matchedCat.id;
+          renderAllCategories();
+          renderFocusModeButton();
+        }
+      }
+      if (window.location.hash !== `#${targetSectionId}`) {
+        history.pushState(null, '', `#${targetSectionId}`);
+      }
+      renderNavigation();
+      renderQuickJumpLinks();
+      requestAnimationFrame(() => scrollToElementId(targetSectionId));
+    }
+
+    function toggleFocusMode(specificCategoryId = null) {
+      if (specificCategoryId) {
+        state.focusCategoryId = specificCategoryId;
+        state.activeSection = `section-${specificCategoryId}`;
+      } else {
+        state.focusCategoryId = state.focusCategoryId ? null : (state.activeSection.replace('section-', '') || 'ha-dr');
+      }
+      renderAll();
+      if (state.focusCategoryId) requestAnimationFrame(() => scrollToElementId(`section-${state.focusCategoryId}`));
+    }
+
+    function selectVerticalFilter(verticalId, event) {
+      if (event) event.preventDefault();
+      state.selectedVertical = (state.selectedVertical === verticalId && verticalId !== 'all') ? 'all' : verticalId;
+      renderAll();
+    }
+
+    function setScopeFilter(scope) {
+      state.scopeFilter = scope;
+      renderAll();
+    }
+
+    function filterByTag(tagText, event) {
+      if (event) event.preventDefault();
+      state.searchQuery = tagText;
+      document.getElementById('global-search-input').value = tagText;
+      document.getElementById('mobile-search-input').value = tagText;
+      updateClearSearchButtons();
+      renderCloudServicesQuickbar();
+      renderAllCategories();
+      renderActiveFilterBar();
+      scrollToElementId('all-categories-hub');
+    }
+
+    function filterByCloudService(queryText, event) {
+      if (event) event.preventDefault();
+      state.searchQuery = queryText;
+      state.focusCategoryId = null;
+      state.activeSection = 'section-cloud-services';
+      document.getElementById('global-search-input').value = queryText;
+      document.getElementById('mobile-search-input').value = queryText;
+      updateClearSearchButtons();
+      history.pushState(null, '', '#section-cloud-services');
+      renderAll();
+      requestAnimationFrame(() => scrollToElementId('section-cloud-services'));
+    }
+
+    function resetAllFilters() {
+      state.focusCategoryId = null;
+      state.selectedVertical = 'all';
+      state.scopeFilter = 'all';
+      state.searchQuery = '';
+      document.getElementById('global-search-input').value = '';
+      document.getElementById('mobile-search-input').value = '';
+      updateClearSearchButtons();
+      history.pushState(null, '', '#all-categories-hub');
+      renderAll();
+      scrollToElementId('all-categories-hub');
+    }
+
+    function resetToHome(event) {
+      if (event) event.preventDefault();
+      state.focusCategoryId = null;
+      state.selectedVertical = 'all';
+      state.scopeFilter = 'all';
+      state.searchQuery = '';
+      state.activeSection = 'section-ha-dr';
+      document.getElementById('global-search-input').value = '';
+      document.getElementById('mobile-search-input').value = '';
+      updateClearSearchButtons();
+      toggleMobileDrawer(false);
+      closeAssessmentModal();
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showToast('Returned to OnDemandAnyOps default view');
+    }
+
+    function getFilteredWorkItems() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return WORK_ITEMS.filter(item => {
+        const matchFocus = !state.focusCategoryId || item.category === state.focusCategoryId;
+        const matchVertical = state.selectedVertical === 'all' || item.vertical === state.selectedVertical;
+        const matchScope = matchesScope(item);
+        const vertName = (VERTICALS.find(v => v.id === item.vertical)?.name || '').toLowerCase();
+        const matchQuery = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          item.metric.toLowerCase().includes(q) ||
+          vertName.includes(q) ||
+          item.tags.some(t => t.toLowerCase().includes(q));
+        return matchFocus && matchVertical && matchScope && matchQuery;
+      });
+    }
+
+    // =========================================================================
+    // RENDER FUNCTIONS
+    // =========================================================================
+    function renderAll() {
+      renderHeroCategoryDirectory();
+      renderKPIMetrics();
+      renderCloudServicesQuickbar();
+      renderNavigation();
+      renderQuickJumpLinks();
+      renderScopeToggle();
+      renderFocusModeButton();
+      renderSidebarVerticals();
+      renderActiveFilterBar();
+      renderAllCategories();
+      renderVerticalCards();
+    }
+
+    function renderHeroCategoryDirectory() {
+      document.getElementById('hero-category-directory').innerHTML = CATEGORIES.map(cat => {
+        const count = WORK_ITEMS.filter(w => w.category === cat.id && matchesScope(w)).length;
+        return `
+          <a href="#${cat.sectionId}" onclick="handleAnchorJump('${cat.sectionId}', event)"
+             class="group flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 hover:border-brand-500 hover:bg-brand-500/5 transition">
+            <span class="flex items-center gap-2 min-w-0">
+              <span class="text-brand-500 shrink-0">${cat.icon}</span>
+              <span class="text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-brand-600 dark:group-hover:text-brand-400 truncate">${cat.shortTitle}</span>
+            </span>
+            <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400 shrink-0">${count} &rarr;</span>
+          </a>`;
+      }).join('');
+    }
+
+    function renderKPIMetrics() {
+      document.getElementById('kpi-grid').innerHTML = KPI_METRICS.map(kpi => `
+        <a href="#${kpi.targetSection}" onclick="handleAnchorJump('${kpi.targetSection}', event)"
+           class="block text-left p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 hover:border-brand-500/60 hover:bg-white dark:hover:bg-slate-900 transition-all group">
+          <div class="text-lg sm:text-xl font-extrabold font-mono text-brand-600 dark:text-brand-400 group-hover:scale-[1.02] transition-transform">${kpi.value}</div>
+          <div class="text-xs font-bold text-slate-800 dark:text-slate-100 mt-0.5">${kpi.label}</div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${kpi.sub}</div>
+        </a>
+      `).join('');
+    }
+
+    function renderCloudServicesQuickbar() {
+      const q = state.searchQuery.trim().toLowerCase();
+      document.getElementById('cloud-services-quickbar').innerHTML = CLOUD_SERVICE_BADGES.map(svc => {
+        const isActive = q && q === svc.query.toLowerCase();
+        const dot = svc.provider === 'AWS' ? 'bg-amber-500' : svc.provider === 'Azure' ? 'bg-sky-500' : 'bg-emerald-500';
+        return `
+          <a href="#section-cloud-services" onclick="filterByCloudService('${svc.query}', event)"
+             class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${
+               isActive
+                 ? 'bg-brand-600 text-white border-brand-600'
+                 : 'bg-slate-50 dark:bg-slate-950/70 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400'
+             }">
+            <span class="w-1.5 h-1.5 rounded-full ${isActive ? 'bg-white' : dot}"></span>
+            <span>${svc.label}</span>
+          </a>`;
+      }).join('');
+    }
+
+    function renderNavigation() {
+      document.getElementById('desktop-sidebar-nav').innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.activeSection === cat.sectionId;
+        const count = WORK_ITEMS.filter(w => w.category === cat.id && matchesScope(w)).length;
+        return `
+          <a href="#${cat.sectionId}" onclick="handleAnchorJump('${cat.sectionId}', event)"
+             class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+               isActive ? 'bg-brand-600 text-white shadow-sm' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80'
+             }">
+            <span class="flex items-center gap-2.5 min-w-0">
+              <span class="${isActive ? 'text-white' : 'text-brand-500'} shrink-0">${cat.icon}</span>
+              <span class="truncate">${cat.shortTitle}</span>
+            </span>
+            <span class="text-xs font-mono px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'}">${count}</span>
+          </a>`;
+      }).join('');
+
+      document.getElementById('mobile-category-pills').innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.activeSection === cat.sectionId;
+        return `
+          <a href="#${cat.sectionId}" onclick="handleAnchorJump('${cat.sectionId}', event)"
+             class="px-3.5 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap ${
+               isActive ? 'bg-brand-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
+             }">${cat.shortTitle}</a>`;
+      }).join('');
+
+      document.getElementById('drawer-nav-list').innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.activeSection === cat.sectionId;
+        const count = WORK_ITEMS.filter(w => w.category === cat.id && matchesScope(w)).length;
+        return `
+          <a href="#${cat.sectionId}" onclick="handleAnchorJump('${cat.sectionId}', event); toggleMobileDrawer(false);"
+             class="flex items-center justify-between gap-2 px-3.5 py-3 rounded-xl text-sm font-medium transition ${
+               isActive ? 'bg-brand-600 text-white' : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+             }">
+            <span class="flex items-center gap-3 min-w-0">
+              <span class="${isActive ? 'text-white' : 'text-brand-500'} shrink-0">${cat.icon}</span>
+              <span class="truncate">${cat.shortTitle}</span>
+            </span>
+            <span class="text-xs font-mono px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500'}">${count}</span>
+          </a>`;
+      }).join('');
+    }
+
+    function renderQuickJumpLinks() {
+      document.getElementById('quick-jump-links').innerHTML = CATEGORIES.map(cat => {
+        const isActive = state.activeSection === cat.sectionId;
+        const count = WORK_ITEMS.filter(w => w.category === cat.id && matchesScope(w)).length;
+        return `
+          <a href="#${cat.sectionId}" onclick="handleAnchorJump('${cat.sectionId}', event)"
+             class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+               isActive
+                 ? 'bg-brand-600 text-white border-brand-600'
+                 : 'bg-slate-50 dark:bg-slate-950 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400'
+             }">
+            <span>${cat.shortTitle}</span>
+            <span class="text-[10px] font-mono opacity-80">(${count})</span>
+          </a>`;
+      }).join('');
+    }
+
+    function renderScopeToggle() {
+      const total = WORK_ITEMS.length;
+      const core = WORK_ITEMS.filter(i => !i.isAddon).length;
+      const addon = WORK_ITEMS.filter(i => i.isAddon).length;
+      const options = [
+        { id: 'all', label: `All Capabilities (${total})` },
+        { id: 'core', label: `Core DBRE 1–6 (${core})` },
+        { id: 'addon', label: `+ Expanded Add-Ons (${addon})` }
+      ];
+      document.getElementById('scope-filter-pills').innerHTML = options.map(opt => `
+        <button onclick="setScopeFilter('${opt.id}')" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
+          state.scopeFilter === opt.id ? 'bg-brand-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/70 dark:hover:bg-slate-800'
+        }">${opt.label}</button>
+      `).join('');
+
+      document.getElementById('scope-count-badge').textContent =
+        state.scopeFilter === 'core' ? `Core DBRE 1–6 • ${core} Solutions` :
+        state.scopeFilter === 'addon' ? `Expanded Add-Ons • ${addon} Solutions` :
+        `All 8 Categories • ${total} Solutions`;
+    }
+
+    function renderFocusModeButton() {
+      const label = document.getElementById('focus-mode-label');
+      if (state.focusCategoryId) {
+        const cat = CATEGORIES.find(c => c.id === state.focusCategoryId);
+        label.textContent = `Isolated: ${cat ? cat.shortTitle : '1 Category'}`;
+        label.className = 'text-brand-600 dark:text-brand-400';
+      } else {
+        label.textContent = 'Show All 8';
+        label.className = 'text-emerald-600 dark:text-emerald-400';
+      }
+    }
+
+    function renderSidebarVerticals() {
+      document.getElementById('reset-vertical-btn').classList.toggle('hidden', state.selectedVertical === 'all');
+      document.getElementById('sidebar-vertical-filters').innerHTML = VERTICALS.map(vert => {
+        const active = state.selectedVertical === vert.id;
+        return `
+          <button onclick="selectVerticalFilter('${vert.id}')"
+            class="w-full text-left px-3 py-2 rounded-xl text-xs transition flex items-center justify-between gap-2 cursor-pointer ${
+              active ? 'bg-brand-500/15 text-brand-700 dark:text-brand-300 font-semibold border border-brand-500/30' : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/70'
+            }">
+            <span class="truncate">${vert.name}</span>
+            ${active ? '<span class="text-brand-500 font-bold">&#10003;</span>' : ''}
+          </button>`;
+      }).join('');
+    }
+
+    function renderActiveFilterBar() {
+      const bar = document.getElementById('active-filter-bar');
+      const chips = [];
+      if (state.focusCategoryId) {
+        const cat = CATEGORIES.find(c => c.id === state.focusCategoryId);
+        if (cat) chips.push(`<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-brand-500/30">Isolated: ${cat.shortTitle}</span>`);
+      }
+      if (state.scopeFilter !== 'all') {
+        chips.push(`<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-brand-500/30">Scope: ${state.scopeFilter === 'core' ? 'Core DBRE 1–6' : 'Expanded Add-Ons'}</span>`);
+      }
+      if (state.selectedVertical !== 'all') {
+        const vert = VERTICALS.find(v => v.id === state.selectedVertical);
+        if (vert) chips.push(`<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-brand-500/30">Vertical: ${vert.name}</span>`);
+      }
+      if (state.searchQuery.trim()) {
+        chips.push(`<span class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white dark:bg-slate-900 border border-brand-500/30">Keyword: "${state.searchQuery.trim()}"</span>`);
+      }
+      bar.classList.toggle('hidden', chips.length === 0);
+      document.getElementById('active-filter-tags').innerHTML = chips.join('');
+    }
+
+    function renderAllCategories() {
+      const container = document.getElementById('category-view-container');
+      const filtered = getFilteredWorkItems();
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center bg-white dark:bg-slate-900/40">
+            <div class="text-base font-bold">No matching capabilities found</div>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">Clear your search keyword or filters to view all 8 practice categories.</p>
+            <button onclick="resetAllFilters()" class="mt-4 px-4 py-2 rounded-xl bg-brand-600 text-white text-xs font-semibold hover:bg-brand-500 transition cursor-pointer">Show All 8 Categories</button>
+          </div>`;
+        return;
+      }
+
+      const catsToShow = state.focusCategoryId ? CATEGORIES.filter(c => c.id === state.focusCategoryId) : CATEGORIES;
+      container.innerHTML = catsToShow.map(cat => {
+        const items = filtered.filter(i => i.category === cat.id);
+        if (!items.length) return '';
+        return `
+          <section id="${cat.sectionId}" class="category-anchor rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 p-5 sm:p-6 shadow-sm mb-7 last:mb-0 transition-all">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3.5 border-b border-slate-200/80 dark:border-slate-800/80">
+              <div class="flex items-start sm:items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20 flex items-center justify-center shrink-0">${cat.icon}</div>
+                <div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400">${cat.badge}</span>
+                    ${cat.isNewCategory ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/25">Expanded Practice</span>` : ''}
+                  </div>
+                  <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                    <a href="#${cat.sectionId}" onclick="handleAnchorJump('${cat.sectionId}', event)" class="hover:text-brand-600 dark:hover:text-brand-400 transition">${cat.title}</a>
+                  </h2>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${items.length} Solutions</span>
+                ${state.focusCategoryId
+                  ? `<button onclick="state.focusCategoryId=null; renderAll();" class="px-3 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer">&larr; Show All 8</button>`
+                  : `<button onclick="toggleFocusMode('${cat.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-brand-600 dark:text-brand-400 hover:bg-brand-500/10 cursor-pointer">Isolate</button>`}
+                <button onclick="openAssessmentModal('${cat.id}')" class="px-3 py-1 rounded-lg text-xs font-semibold bg-brand-500/10 text-brand-600 dark:text-brand-400 hover:bg-brand-500/20 border border-brand-500/20 cursor-pointer">Consult &rarr;</button>
+              </div>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed mb-5">${cat.summary}</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${items.map(renderWorkCard).join('')}
+            </div>
+          </section>`;
+      }).join('');
+    }
+
+    function renderWorkCard(item) {
+      const vert = VERTICALS.find(v => v.id === item.vertical);
+      const catObj = CATEGORIES.find(c => c.id === item.category);
+      return `
+        <article class="rounded-2xl border ${item.isAddon ? 'border-emerald-500/30 dark:border-emerald-500/25' : 'border-slate-200 dark:border-slate-800'} bg-slate-50/40 dark:bg-slate-950/50 p-4 sm:p-5 hover:shadow-md hover:border-brand-500/40 transition-all flex flex-col justify-between gap-4">
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button onclick="selectVerticalFilter('${item.vertical}', event)" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg border ${vert ? vert.badgeColor : ''} hover:opacity-80 cursor-pointer">${vert ? vert.name : 'Enterprise'}</button>
+                ${item.isAddon ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">+ Expanded</span>` : ''}
+              </div>
+              <span class="text-[11px] font-mono font-semibold px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-slate-700 dark:text-slate-300">${item.metric}</span>
+            </div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white leading-snug">${item.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${item.description}</p>
+          </div>
+          <div class="pt-2 border-t border-slate-200/70 dark:border-slate-800/80 flex flex-wrap gap-1.5">
+            ${item.tags.map(tag => `<button onclick="filterByTag('${tag}', event)" class="text-[11px] font-mono px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition cursor-pointer">#${tag}</button>`).join('')}
+          </div>
+        </article>`;
+    }
+
+    function renderVerticalCards() {
+      document.getElementById('vertical-cards-grid').innerHTML = VERTICALS.map(vert => {
+        const selected = state.selectedVertical === vert.id;
+        return `
+          <div onclick="selectVerticalFilter('${vert.id}')" class="rounded-2xl border p-4 sm:p-5 transition-all cursor-pointer ${
+            selected ? 'border-brand-500 bg-brand-500/10 ring-1 ring-brand-500/40' : 'border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/50 hover:border-brand-500/50'
+          }">
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${vert.name}</div>
+              ${vert.isAddon ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-500 shrink-0">+ Expanded</span>` : ''}
+            </div>
+            <div class="inline-block text-[11px] font-semibold px-2.5 py-0.5 rounded-md border ${vert.badgeColor} mb-2.5">${vert.scale}</div>
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${vert.summary}</p>
+          </div>`;
+      }).join('');
+    }
+
+    // =========================================================================
+    // MODAL, EMAIL (mailto:contact@ondemandanyops.com) & CLIPBOARD
+    // =========================================================================
+    let lastAssessmentPlainText = '';
+
+    function openAssessmentModal(preselectCategory = null) {
+      const modal = document.getElementById('assessment-modal');
+      const select = document.getElementById('modal-category-select');
+      document.getElementById('assessment-confirmation').classList.add('hidden');
+      if (preselectCategory) select.value = preselectCategory;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeAssessmentModal() {
+      const modal = document.getElementById('assessment-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function buildAssessmentEmailData() {
+      const name = (document.getElementById('form-name').value || '').trim() || 'Enterprise Visitor';
+      const email = (document.getElementById('form-email').value || '').trim() || 'Not provided';
+      const stack = (document.getElementById('form-stack').value || '').trim() || 'Multi-Cloud DB Stack';
+      const select = document.getElementById('modal-category-select');
+      const practice = select.options[select.selectedIndex].text;
+      const notes = (document.getElementById('form-notes').value || '').trim() || 'Requesting DBRE architecture assessment.';
+
+      const subject = `Architecture Assessment Request - ${name} (${stack})`;
+      const body = [
+        `Name: ${name}`,
+        `Work Email: ${email}`,
+        `Primary Database / Cloud Stack: ${stack}`,
+        `Primary Practice Area: ${practice}`,
+        '',
+        'Assessment Notes & Requirements:',
+        notes
+      ].join('\n');
+
+      lastAssessmentPlainText = `To: contact@ondemandanyops.com\nSubject: ${subject}\n\n${body}`;
+      return `mailto:contact@ondemandanyops.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    }
+
+    function sendViaEmailClient() {
+      const mailtoUrl = buildAssessmentEmailData();
+      document.getElementById('fallback-mailto-link').href = mailtoUrl;
+      document.getElementById('assessment-confirmation').classList.remove('hidden');
+      window.location.href = mailtoUrl;
+    }
+
+    function submitAssessmentForm(event) {
+      event.preventDefault();
+      sendViaEmailClient();
+      showToast('Opening your default email app to send to contact@ondemandanyops.com');
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('Unable to copy automatically.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyAssessmentDetails() {
+      if (!lastAssessmentPlainText) buildAssessmentEmailData();
+      copyTextToClipboard(lastAssessmentPlainText, 'Assessment request details copied!');
+    }
+
+    function copyCapabilityBrief() {
+      const brief = [
+        'OnDemandAnyOps — Enterprise Database Reliability Engineering & Cloud Data Platforms',
+        '1. HA/DR: 40-shard 30TB MongoDB (1M-5M TPS), 50-node Cassandra/Spark, Oracle RAC/Exadata, SQL Server Always On, MySQL MHA, MaxScale, Percona XtraDB, Tungsten & Global Aurora.',
+        '2. Migrations: 97+ On-Prem MongoDB 3.x -> Atlas 5.0.x, AWS DMS, HVR & GoldenGate CDC, Redis -> Valkey, Azure Flexible Server & Snowflake/Fabric modernization.',
+        '3. Automation & IaC: Containerized Atlas Autoscaling (~25% savings), Terraform, GitHub Workflows, FedRAMP onboarding, Liquibase, Ansible, PowerShell/Bash & Copilot.',
+        '4. Performance & FinOps: 30K IOPS / 5K conns MySQL tuning, T-SQL & table purging, Oracle Exadata tuning, Snowflake credit governance & Redis vs MemoryDB PoCs.',
+        '5. Observability & AIOps: LangChain AI agent log analysis, Azure AI Foundry, Datadog -> Prometheus/Grafana, Power BI dashboards, Splunk/CloudWatch/OpsCenter/OEM.',
+        '6. Security & Compliance: MongoDB OIDC (Okta), Atlas SAML & S3 audits, FedRAMP/Atlas4Gov, GDPR/HIPAA, Private Endpoints, HashiCorp Vault & PII/PHI scrubbing.',
+        '7. Data Platforms & ELT: Snowflake, Microsoft Fabric & OneLake, Databricks, DBT Cloud/Core, Astronomer Airflow, ADF, Hadoop/Hortonworks & Apache Solr.',
+        '8. Cloud-Native DB Services: Amazon RDS, Aurora, DynamoDB, DocumentDB, Keyspaces, DataStax Astra DB, AWS DMS, Data Pipeline, Redshift, ElastiCache, MemoryDB, OpenSearch, Azure MySQL/PostgreSQL/MariaDB/Cosmos DB.'
+      ].join('\n');
+      copyTextToClipboard(brief, 'OnDemandAnyOps Executive Brief copied to clipboard!');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'px-4 py-3 rounded-xl bg-slate-900 dark:bg-slate-800 text-white text-xs sm:text-sm font-medium shadow-lg border border-slate-700 animate-fade-slide max-w-sm';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+  </script>
+</body>
+</html>
